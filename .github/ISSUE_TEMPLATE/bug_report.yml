@@ -1,0 +1,35 @@
+name: Bug report
+description: Report a Companion launch, installation, backup or management problem.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: "Do not post databases, backups, credentials or unredacted logs. For Spoolman's own web UI and integrations, check upstream documentation first."
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Windows version and architecture, Companion version, and Spoolman version.
+    validations:
+      required: true
+  - type: dropdown
+    id: installation
+    attributes:
+      label: Installation
+      options:
+        - New installation
+        - Existing Companion installation
+        - Earlier native installation
+        - Other or unknown
+  - type: textarea
+    id: steps
+    attributes:
+      label: What happened?
+      description: Steps, expected result and actual result. Include the action you selected.
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: Error text or redacted log
+      description: Remove account names, personal paths, network addresses and inventory information before posting.
