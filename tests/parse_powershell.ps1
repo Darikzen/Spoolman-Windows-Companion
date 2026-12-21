@@ -1,7 +1,7 @@
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version 2
 $root=Split-Path -Parent $PSScriptRoot
-$cmdPath=Join-Path $root 'dist\Spoolman-Native-Companion.cmd'
+$cmdPath=Join-Path $root 'dist\Spoolman-Windows-Companion.cmd'
 $wizard=Join-Path $root 'src\wizard.ps1'
 foreach($file in @(Get-ChildItem -LiteralPath (Join-Path $root 'src') -Filter '*.ps1' | ForEach-Object FullName)) {
     $tokens=$null; $errors=$null

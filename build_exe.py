@@ -6,8 +6,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 MARKER = b"::SPOOLMAN_PAYLOAD_BEGIN"
-DEFAULT_ZIP = ROOT / "dist/Spoolman-Native-Companion-Source.zip"
-DEFAULT_EXE = ROOT / "dist/Spoolman-Native-Companion.exe"
+DEFAULT_ZIP = ROOT / "dist/Spoolman-Windows-Companion-Source.zip"
+DEFAULT_EXE = ROOT / "dist/Spoolman-Windows-Companion.exe"
 
 def build(zig: Path, source_zip: Path, output: Path) -> bytes:
     payload = source_zip.read_bytes()

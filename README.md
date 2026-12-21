@@ -2,10 +2,10 @@
 
 **Install and manage Spoolman on Windows, without Docker or WSL.**
 
-[![Release](https://img.shields.io/github/v/release/agentmanthebot/spoolman-native-companion?include_prereleases&label=preview)](https://github.com/agentmanthebot/spoolman-native-companion/releases)
+[![Release](https://img.shields.io/github/v/release/Darikzen/Spoolman-Windows-Companion?include_prereleases&label=preview)](https://github.com/Darikzen/Spoolman-Windows-Companion/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-[Download for Windows](https://github.com/agentmanthebot/spoolman-native-companion/releases/tag/v0.5.0) · [Getting started](#getting-started) · [User guide](docs/USER-GUIDE.md) · [Report a problem](https://github.com/agentmanthebot/spoolman-native-companion/issues)
+[Download for Windows](https://github.com/Darikzen/Spoolman-Windows-Companion/releases/tag/v0.5.1) · [Getting started](#getting-started) · [User guide](docs/USER-GUIDE.md) · [Report a problem](https://github.com/Darikzen/Spoolman-Windows-Companion/issues)
 
 [Spoolman](https://github.com/Donkie/Spoolman) tracks your 3D-printer filament inventory and usage. This companion takes care of running it on a Windows PC: install it, open its web interface, manage startup, and back up your inventory from one desktop window.
 
@@ -24,14 +24,14 @@ Spoolman still provides the filament database, web interface and printer integra
 
 ## Download
 
-**[Download Spoolman Windows Companion for Windows x64](https://github.com/agentmanthebot/spoolman-native-companion/releases/download/v0.5.0/Spoolman-Native-Companion.exe)**
+**[Download Spoolman Windows Companion for Windows x64](https://github.com/Darikzen/Spoolman-Windows-Companion/releases/download/v0.5.1/Spoolman-Windows-Companion.exe)**
 
 Requires **Windows 10 or 11, x64**, Windows PowerShell 5.1 and an internet connection for initial installation and updates. Administrator approval is requested by the controller; use the same Windows account that will own the installation. Startup runs at that user's sign-in, not before login.
 
-Other release files: [CMD launcher](https://github.com/agentmanthebot/spoolman-native-companion/releases/download/v0.5.0/Spoolman-Native-Companion.cmd) · [Source ZIP](https://github.com/agentmanthebot/spoolman-native-companion/releases/download/v0.5.0/Spoolman-Native-Companion-Source.zip) · [Checksums](https://github.com/agentmanthebot/spoolman-native-companion/releases/download/v0.5.0/SHA256SUMS.txt)
+Other release files: [CMD launcher](https://github.com/Darikzen/Spoolman-Windows-Companion/releases/download/v0.5.1/Spoolman-Windows-Companion.cmd) · [Source ZIP](https://github.com/Darikzen/Spoolman-Windows-Companion/releases/download/v0.5.1/Spoolman-Windows-Companion-Source.zip) · [Checksums](https://github.com/Darikzen/Spoolman-Windows-Companion/releases/download/v0.5.1/SHA256SUMS.txt)
 
 > [!NOTE]
-> **Early preview, currently unsigned.** Windows may show an unknown-publisher or SmartScreen warning. The EXE launcher and new update flow still need end-to-end Windows validation. See [testing status](docs/TESTING.md) before relying on them for an important inventory. Keep an independent backup.
+> **Early preview, currently unsigned.** Windows may show an unknown-publisher or SmartScreen warning. The EXE launch has been confirmed on one Windows installation; fresh-PC provisioning and the update flow still need broader Windows validation. See [testing status](docs/TESTING.md) before relying on them for an important inventory. Keep an independent backup.
 
 ## Getting started
 
@@ -65,7 +65,7 @@ The small EXE launches the included PowerShell/WinForms companion. Its [C source
 
 ## Help and contribute
 
-Found a launch, installation, backup or runtime-management issue? [Open an issue](https://github.com/agentmanthebot/spoolman-native-companion/issues/new/choose) with your Windows version, Companion/Spoolman versions, steps to reproduce and the error text. Remove private paths, addresses and inventory details from logs before posting. For Spoolman's own web interface or printer integration, start with the [upstream documentation](https://github.com/Donkie/Spoolman/wiki).
+Found a launch, installation, backup or runtime-management issue? [Open an issue](https://github.com/Darikzen/Spoolman-Windows-Companion/issues/new/choose) with your Windows version, Companion/Spoolman versions, steps to reproduce and the error text. Remove private paths, addresses and inventory details from logs before posting. For Spoolman's own web interface or printer integration, start with the [upstream documentation](https://github.com/Donkie/Spoolman/wiki).
 
 Bug fixes, documentation improvements and Windows test reports are welcome. Read [building and testing](docs/BUILDING.md) before submitting code. There is no claim of an independent security audit or production certification.
 

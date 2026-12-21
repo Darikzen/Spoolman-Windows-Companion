@@ -34,7 +34,7 @@ try {
         }catch{}
     }
     Add-Type -AssemblyName System.Windows.Forms
-    [Windows.Forms.MessageBox]::Show(`$failure.Exception.Message,'Spoolman Native - launch stopped','OK','Error')|Out-Null
+    [Windows.Forms.MessageBox]::Show(`$failure.Exception.Message,'Spoolman Windows Companion - launch stopped','OK','Error')|Out-Null
     exit 1
 }
 "@

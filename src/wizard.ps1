@@ -5,7 +5,7 @@ Set-StrictMode -Version 2
 Add-Type -AssemblyName System.Windows.Forms
 . (Join-Path $PSScriptRoot 'elevation.ps1')
 try{if(Invoke-SpoolmanAdminLaunch -WizardPath $PSCommandPath){return}}catch{
-    [Windows.Forms.MessageBox]::Show($_.Exception.Message,'Spoolman Native - launch stopped','OK','Warning')|Out-Null
+    [Windows.Forms.MessageBox]::Show($_.Exception.Message,'Spoolman Windows Companion - launch stopped','OK','Warning')|Out-Null
     return
 }
 Add-Type -AssemblyName System.Drawing
@@ -596,10 +596,10 @@ function Get-SpoolmanUiGuidance {
 $script:OperationBusy=$false; $script:OperationCancelRequested=$false; $script:CurrentStage='Idle'
 $script:ActionButtons=New-Object Collections.ArrayList
 $form=New-Object Windows.Forms.Form
-$form.Text='Spoolman Native Companion (0.5)'
+$form.Text='Spoolman Windows Companion (0.5.1)'
 $form.StartPosition='CenterScreen'; $form.Size=New-Object Drawing.Size(680,660); $form.MinimumSize=New-Object Drawing.Size(660,500); $form.AutoScroll=$true
 $form.Font=New-Object Drawing.Font('Segoe UI',9)
-$label=New-Object Windows.Forms.Label; $label.Location=New-Object Drawing.Point(18,12); $label.Size=New-Object Drawing.Size(400,45); $label.Text='Spoolman Native Companion - unofficial'; $form.Controls.Add($label)
+$label=New-Object Windows.Forms.Label; $label.Location=New-Object Drawing.Point(18,12); $label.Size=New-Object Drawing.Size(400,45); $label.Text='Spoolman Windows Companion - unofficial'; $form.Controls.Add($label)
 $trustNote=New-Object Windows.Forms.Label; $trustNote.Location=New-Object Drawing.Point(20,52); $trustNote.Size=New-Object Drawing.Size(625,18); $trustNote.Text='No Spoolman account/login is added. LAN mode allows trusted private-network devices to change inventory.'; $trustNote.AccessibleName='LAN security notice'; $form.Controls.Add($trustNote)
 $themeLabel=New-Object Windows.Forms.Label; $themeLabel.Text='Appearance'; $themeLabel.Location=New-Object Drawing.Point(470,10); $themeLabel.Size=New-Object Drawing.Size(165,20); $form.Controls.Add($themeLabel)
 $themeBox=New-Object Windows.Forms.ComboBox; $themeBox.Location=New-Object Drawing.Point(470,32); $themeBox.Size=New-Object Drawing.Size(165,24); $themeBox.DropDownStyle='DropDownList'; $themeBox.AccessibleName='Appearance mode'
@@ -629,7 +629,7 @@ function Show-SpoolmanUpdateCheck {
     if(-not $cfg){$message+='Install / repair will download the latest stable release.'}
     elseif([version]$release.Version -gt [version]$cfg.version){$message+='An update is available. Use Update Spoolman when the printer is idle.'}
     else{$message+='No newer stable Spoolman release is available.'}
-    [Windows.Forms.MessageBox]::Show($message,'Spoolman Native Companion - updates','OK','Information')|Out-Null
+    [Windows.Forms.MessageBox]::Show($message,'Spoolman Windows Companion - updates','OK','Information')|Out-Null
     return $message
 }
 function Show-SpoolmanUpdate {
@@ -669,7 +669,7 @@ function Add-Button([string]$Text,[int]$X,[int]$Y,[scriptblock]$Action) {
             $state=if($cancel -and $cancel.Value){'Cancelled'}else{'Failed'}
             Write-SetupStage $state $failure
             Show-Result ('ERROR: '+$failure)
-            [Windows.Forms.MessageBox]::Show($failure,'Spoolman Native','OK','Error')|Out-Null
+            [Windows.Forms.MessageBox]::Show($failure,'Spoolman Windows Companion','OK','Error')|Out-Null
         } finally {Set-WizardBusy $false; $uiForm.UseWaitCursor=$false; if(Get-Command Update-StartupButton -ErrorAction SilentlyContinue){Update-StartupButton}; if(Get-Command Update-SpoolmanHomeStatus -ErrorAction SilentlyContinue){Update-SpoolmanHomeStatus}}
     })
     $form.Controls.Add($b)

@@ -4,7 +4,7 @@ function Get-SpoolmanLatestRelease {
     $oldTls=[Net.ServicePointManager]::SecurityProtocol
     try{
         [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12
-        $r=Invoke-RestMethod -Uri 'https://api.github.com/repos/Donkie/Spoolman/releases/latest' -Headers @{'User-Agent'='Spoolman-Native-Companion';Accept='application/vnd.github+json'} -TimeoutSec 30 -ErrorAction Stop
+        $r=Invoke-RestMethod -Uri 'https://api.github.com/repos/Donkie/Spoolman/releases/latest' -Headers @{'User-Agent'='Spoolman-Windows-Companion';Accept='application/vnd.github+json'} -TimeoutSec 30 -ErrorAction Stop
     }catch{throw ('Could not check the official Spoolman release. Installed files are unchanged. '+$_.Exception.Message)}finally{[Net.ServicePointManager]::SecurityProtocol=$oldTls}
     return ConvertTo-SpoolmanRelease $r
 }
@@ -79,7 +79,7 @@ function Invoke-SpoolmanReleaseMetadata([string]$Suffix) {
     $oldTls=[Net.ServicePointManager]::SecurityProtocol
     try{
         [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12
-        return Invoke-RestMethod -Uri ('https://api.github.com/repos/Donkie/Spoolman/releases'+$Suffix) -Headers @{'User-Agent'='Spoolman-Native-Companion';Accept='application/vnd.github+json'} -TimeoutSec 30 -ErrorAction Stop
+        return Invoke-RestMethod -Uri ('https://api.github.com/repos/Donkie/Spoolman/releases'+$Suffix) -Headers @{'User-Agent'='Spoolman-Windows-Companion';Accept='application/vnd.github+json'} -TimeoutSec 30 -ErrorAction Stop
     }finally{[Net.ServicePointManager]::SecurityProtocol=$oldTls}
 }
 function Get-SpoolmanReleaseByTag([string]$Tag) {

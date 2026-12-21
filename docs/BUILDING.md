@@ -25,7 +25,7 @@ The first command creates the source ZIP and CMD with that exact embedded ZIP. T
 
 Build output lives under `dist/`. Published `SHA256SUMS.txt` covers the EXE, CMD and source ZIP. **`build.py` generates the CMD/ZIP checksum file before the EXE exists; release preparation must add the final EXE hash afterward.** Do not mistake a local two-file checksum manifest for the three-file published manifest.
 
-The repository's main branch may contain newer documentation than the immutable v0.5.0 source archive. Check out tag `v0.5.0` to reproduce that release's packaged source. Documentation edits do not silently replace published binaries.
+The repository's main branch may contain newer documentation than the immutable v0.5.1 source archive. Check out tag `v0.5.1` to reproduce that release's packaged source. Documentation edits do not silently replace published binaries.
 
 ## Automated tests
 

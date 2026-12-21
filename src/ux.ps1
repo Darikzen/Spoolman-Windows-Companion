@@ -42,7 +42,7 @@ function Apply-SpoolmanUiLayout($Form,[hashtable]$Map,$Actions,$StartupButton) {
     $Form.Size=New-Object Drawing.Size(860,730);$Form.MinimumSize=New-Object Drawing.Size(820,680);$Form.AutoScroll=$false;$Form.AutoScaleMode='Font'
     # ClientSize is explicit so initial geometry does not depend on border dimensions.
     $Form.ClientSize=New-Object Drawing.Size(844,690)
-    $Map.Title.Text='Spoolman Native Companion';Set-SpoolmanUiBox $Map.Title 16 15 540 25
+    $Map.Title.Text='Spoolman Windows Companion';Set-SpoolmanUiBox $Map.Title 16 15 540 25
     $Map.Trust.Visible=$false
     $tabs=New-SpoolmanUiContainer 'Panel';$tabs.AccessibleName='Spoolman navigation';$tabs.TabIndex=0;$Form.Controls.Add($tabs)
     $content=New-SpoolmanUiContainer 'Panel';$content.AccessibleName='Selected task';$Form.Controls.Add($content)

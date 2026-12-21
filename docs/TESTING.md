@@ -2,11 +2,11 @@
 
 [Back to the README](../README.md)
 
-## v0.5.0 preview
+## v0.5.1 preview
 
 The original native Windows runtime was used with a real inventory and accepted after reboot/sign-in. The earlier companion UI, recovery and inventory reimport were exercised on Windows. The compact 0.4 UI was visually accepted.
 
-That evidence does **not** validate every feature in 0.5.0. The new EXE launcher, fresh-PC provisioning and new update transaction still need end-to-end Windows qualification, including UAC, actual Task Scheduler/firewall behavior and recovery on Windows.
+That evidence does **not** validate every feature in 0.5.0. The v0.5.0 EXE was reported working by its Windows user; 0.5.1 changes naming and packaging, not runtime behavior. Fresh-PC provisioning and the update transaction still need end-to-end Windows qualification, including UAC, actual Task Scheduler/firewall behavior and recovery on Windows.
 
 ## Automated checks at publication
 

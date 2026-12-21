@@ -32,6 +32,6 @@ try {
         Add-Content -LiteralPath $logPath -Value (([DateTime]::UtcNow.ToString('o'))+' '+($failure|Out-String)) -Encoding UTF8
     }catch{}
     Add-Type -AssemblyName System.Windows.Forms
-    [Windows.Forms.MessageBox]::Show(('Spoolman could not start.'+[Environment]::NewLine+$failure.Exception.Message+[Environment]::NewLine+'Startup log: '+$logPath),'Spoolman Native - launch stopped','OK','Error')|Out-Null
+    [Windows.Forms.MessageBox]::Show(('Spoolman could not start.'+[Environment]::NewLine+$failure.Exception.Message+[Environment]::NewLine+'Startup log: '+$logPath),'Spoolman Windows Companion - launch stopped','OK','Error')|Out-Null
     exit 1
 }

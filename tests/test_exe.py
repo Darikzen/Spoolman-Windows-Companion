@@ -8,8 +8,8 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-EXE = ROOT / "dist/Spoolman-Native-Companion.exe"
-ZIP = ROOT / "dist/Spoolman-Native-Companion-Source.zip"
+EXE = ROOT / "dist/Spoolman-Windows-Companion.exe"
+ZIP = ROOT / "dist/Spoolman-Windows-Companion-Source.zip"
 SOURCE = ROOT / "native/launcher.c"
 
 class LauncherTests(unittest.TestCase):

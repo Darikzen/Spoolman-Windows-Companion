@@ -7,8 +7,8 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 DIST=ROOT/'dist'
 FILES=['README.md','LICENSE','build.py','src/portable.py','src/service.py','src/wizard.ps1','tests/test_portable.py','tests/test_service_integration.py','tests/parse_powershell.ps1','tests/test_windows_contracts.py','tests/test_wizard_contracts.ps1','tests/test_gui_callbacks.ps1','tests/test_theme.ps1','tests/test_recovery_admission.ps1','src/theme.ps1','src/identity.ps1','src/operations.ps1','tests/test_identity.ps1','tests/test_operations.ps1','tests/test_lifecycle.ps1','tests/test_setup_state.ps1','tests/test_stream_integration.ps1','tests/test_ux.ps1','src/legacy.ps1','src/replacement.ps1','src/replacement-ui.ps1','tests/test_legacy.ps1','tests/test_replacement.ps1','tests/test_replacement_data.py','tests/test_replacement_ui.ps1','tests/test_replacement_write.ps1','src/elevation.ps1','tests/test_elevation.ps1','src/diagnostics.ps1','src/bootstrap.ps1','tests/test_console.ps1','tests/test_bootstrap_failure.ps1','src/ux.ps1','tests/test_ux_layout.ps1','tests/test_ui_containers.ps1','UX-REVIEW.md','src/releases.ps1','src/update.ps1','tests/test_releases.ps1','tests/test_update.ps1','tests/test_download.ps1','build_exe.py','native/launcher.c','tests/test_exe.py','.gitignore','docs/USER-GUIDE.md','docs/BUILDING.md','docs/TESTING.md','.github/ISSUE_TEMPLATE/bug_report.yml']
-CMD_NAME='Spoolman-Native-Companion.cmd'
-ZIP_NAME='Spoolman-Native-Companion-Source.zip'
+CMD_NAME='Spoolman-Windows-Companion.cmd'
+ZIP_NAME='Spoolman-Windows-Companion-Source.zip'
 MARKER='::SPOOLMAN_PAYLOAD_BEGIN'
 
 
