@@ -1,4 +1,4 @@
-# Spoolman Native Companion
+# Spoolman Windows Companion
 
 **Install and manage Spoolman on Windows, without Docker or WSL.**
 
@@ -24,7 +24,7 @@ Spoolman still provides the filament database, web interface and printer integra
 
 ## Download
 
-**[Download Spoolman Native Companion for Windows x64](https://github.com/agentmanthebot/spoolman-native-companion/releases/download/v0.5.0/Spoolman-Native-Companion.exe)**
+**[Download Spoolman Windows Companion for Windows x64](https://github.com/agentmanthebot/spoolman-native-companion/releases/download/v0.5.0/Spoolman-Native-Companion.exe)**
 
 Requires **Windows 10 or 11, x64**, Windows PowerShell 5.1 and an internet connection for initial installation and updates. Administrator approval is requested by the controller; use the same Windows account that will own the installation. Startup runs at that user's sign-in, not before login.
 
