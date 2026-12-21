@@ -1,0 +1,11 @@
+# Build outputs, private handoffs and disposable development state
+/dist/
+/.zig-cache/
+/zig-out/
+/__pycache__/
+**/__pycache__/
+*.py[cod]
+/.pytest_cache/
+/CURRENT.md
+/PARENT-VERIFICATION.json
+/SHA256SUMS.txt
