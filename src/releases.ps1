@@ -1,11 +1,7 @@
 # Official latest-stable discovery. Resolve once; keep exact tag/URL/digest through install/update.
 function Get-SpoolmanLatestRelease {
     Write-SetupStage 'Check for updates' 'Reading the latest stable release from Donkie/Spoolman.'
-    $oldTls=[Net.ServicePointManager]::SecurityProtocol
-    try{
-        [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12
-        $r=Invoke-RestMethod -Uri 'https://api.github.com/repos/Donkie/Spoolman/releases/latest' -Headers @{'User-Agent'='Spoolman-Windows-Companion';Accept='application/vnd.github+json'} -TimeoutSec 30 -ErrorAction Stop
-    }catch{throw ('Could not check the official Spoolman release. Installed files are unchanged. '+$_.Exception.Message)}finally{[Net.ServicePointManager]::SecurityProtocol=$oldTls}
+    $r=Invoke-SpoolmanReleaseMetadata '/latest'
     return ConvertTo-SpoolmanRelease $r
 }
 function ConvertTo-SpoolmanRelease($r) {
@@ -76,11 +72,46 @@ function Prepare-SpoolmanUpdatePayload($Release,[string]$Session,$Config) {
 }
 
 function Invoke-SpoolmanReleaseMetadata([string]$Suffix) {
-    $oldTls=[Net.ServicePointManager]::SecurityProtocol
+    $base=Get-Variable -Name SpoolmanMetadataBaseUri -Scope Script -ErrorAction SilentlyContinue
+    $uri=if($base -and $base.Value){([string]$base.Value).TrimEnd('/')+'/repos/Donkie/Spoolman/releases'+$Suffix}else{'https://api.github.com/repos/Donkie/Spoolman/releases'+$Suffix}
+    $timeout=10;$configured=Get-Variable -Name SpoolmanMetadataTimeoutSeconds -Scope Script -ErrorAction SilentlyContinue
+    if($configured -and [int]$configured.Value -gt 0){$timeout=[int]$configured.Value}
+    $oldTls=[Net.ServicePointManager]::SecurityProtocol;$request=$null;$async=$null;$response=$null;$stream=$null;$readAsync=$null;$memory=$null
+    $watch=[Diagnostics.Stopwatch]::StartNew();$buffer=New-Object byte[] 8192
     try{
         [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12
-        return Invoke-RestMethod -Uri ('https://api.github.com/repos/Donkie/Spoolman/releases'+$Suffix) -Headers @{'User-Agent'='Spoolman-Windows-Companion';Accept='application/vnd.github+json'} -TimeoutSec 30 -ErrorAction Stop
-    }finally{[Net.ServicePointManager]::SecurityProtocol=$oldTls}
+        $request=[Net.HttpWebRequest]::Create($uri);$request.Method='GET';$request.UserAgent='Spoolman-Windows-Companion';$request.Accept='application/vnd.github+json';$request.Timeout=$timeout*1000;$request.ReadWriteTimeout=$timeout*1000
+        $async=$request.BeginGetResponse($null,$null)
+        while(-not $async.IsCompleted){
+            Invoke-SetupPulse -AllowCancel $true
+            if($watch.Elapsed.TotalSeconds -ge $timeout){throw "Release metadata request timed out after $timeout seconds."}
+            [void]$async.AsyncWaitHandle.WaitOne(100)
+        }
+        if($watch.Elapsed.TotalSeconds -ge $timeout){throw "Release metadata request timed out after $timeout seconds."}
+        $response=[Net.HttpWebResponse]$request.EndGetResponse($async);$stream=$response.GetResponseStream();$memory=New-Object IO.MemoryStream
+        $readAsync=$stream.BeginRead($buffer,0,$buffer.Length,$null,$null)
+        while($true){
+            while(-not $readAsync.IsCompleted){
+                Invoke-SetupPulse -AllowCancel $true
+                if($watch.Elapsed.TotalSeconds -ge $timeout){throw "Release metadata request timed out after $timeout seconds."}
+                [void]$readAsync.AsyncWaitHandle.WaitOne(100)
+            }
+            if($watch.Elapsed.TotalSeconds -ge $timeout){throw "Release metadata request timed out after $timeout seconds."}
+            $count=$stream.EndRead($readAsync);$readAsync=$null
+            if($count -le 0){break}
+            $memory.Write($buffer,0,$count)
+            $readAsync=$stream.BeginRead($buffer,0,$buffer.Length,$null,$null)
+        }
+        Invoke-SetupPulse -AllowCancel $true
+        $text=[Text.Encoding]::UTF8.GetString($memory.ToArray())
+        return ConvertFrom-Json -InputObject $text
+    }catch{if($_.Exception -is [OperationCanceledException]){throw};throw ('Could not check the official Spoolman release. Installed files are unchanged. '+$_.Exception.Message)}finally{
+        if($request){try{$request.Abort()}catch{}}
+        if($readAsync -and $readAsync.AsyncWaitHandle){$readAsync.AsyncWaitHandle.Close()}
+        if($stream){$stream.Dispose()};if($response){$response.Dispose()};if($memory){$memory.Dispose()}
+        if($async -and $async.AsyncWaitHandle){$async.AsyncWaitHandle.Close()}
+        [Net.ServicePointManager]::SecurityProtocol=$oldTls
+    }
 }
 function Get-SpoolmanReleaseByTag([string]$Tag) {
     if($Tag -cnotmatch '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'){throw 'Invalid selected upstream version.'}

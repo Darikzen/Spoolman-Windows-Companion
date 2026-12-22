@@ -75,7 +75,10 @@ function Set-WizardBusy([bool]$Busy) {
     $versionChoice=Get-Variable -Name ReleaseVersionBox -Scope Script -ErrorAction SilentlyContinue
     if($versionChoice -and $versionChoice.Value){$versionChoice.Value.Enabled=(-not $Busy)}
     $buttons=Get-Variable -Name ActionButtons -Scope Script -ErrorAction SilentlyContinue
-    if($buttons){foreach($button in $buttons.Value){$button.Enabled=(-not $Busy)}}
+    if($buttons -and $buttons.Value){
+        if($Busy){$script:PreBusyButtonStates=@{};foreach($button in $buttons.Value){$script:PreBusyButtonStates[[string]$button.AccessibleName]=[bool]$button.Enabled;$button.Enabled=$false}}
+        elseif((Get-Variable -Name PreBusyButtonStates -Scope Script -ErrorAction SilentlyContinue) -and $script:PreBusyButtonStates){foreach($button in $buttons.Value){$key=[string]$button.AccessibleName;if($script:PreBusyButtonStates.ContainsKey($key)){$button.Enabled=[bool]$script:PreBusyButtonStates[$key]}};$script:PreBusyButtonStates=$null}
+    }
     $cancel=Get-Variable -Name CancelButton -Scope Script -ErrorAction SilentlyContinue
     if($cancel){$cancel.Value.Enabled=$Busy}
     $export=Get-Variable -Name ExportButton -Scope Script -ErrorAction SilentlyContinue
@@ -577,7 +580,7 @@ function Invoke-NativeReplacement {return Show-NativeReplacementWindow}
 # Declarative layout is shared with the portable layout regression test.
 function Get-SpoolmanUiLayout {
     @(
-        [pscustomobject]@{Page='Home'; Actions=@('Install / repair','Start','Stop','Open web UI','Startup...','Check for updates','Update Spoolman'); Purpose='Setup and local service control'},
+        [pscustomobject]@{Page='Home'; Actions=@('Install / repair','Start','Stop','Open web UI','Startup...','Check for updates','Update Spoolman','Recover interrupted update'); Purpose='Setup and local service control'},
         [pscustomobject]@{Page='Backups'; Actions=@('Export backup ZIP','Restore ZIP'); Purpose='Choose source, export destination, or restore over existing inventory'},
         [pscustomobject]@{Page='Recovery'; Actions=@('Replace existing...'); Purpose='Guided native replacement and recovery'},
         [pscustomobject]@{Page='Advanced & help'; Actions=@('Diagnose','Copy report','Open logs','Open live log'); Purpose='Optional diagnostics and startup controls'}
@@ -593,10 +596,10 @@ function Get-SpoolmanUiGuidance {
     }
 }
 
-$script:OperationBusy=$false; $script:OperationCancelRequested=$false; $script:CurrentStage='Idle'
+$script:OperationBusy=$false; $script:OperationCancelRequested=$false; $script:CurrentStage='Idle';$script:UpdateDiscovery=$null
 $script:ActionButtons=New-Object Collections.ArrayList
 $form=New-Object Windows.Forms.Form
-$form.Text='Spoolman Windows Companion (0.5.1)'
+$form.Text='Spoolman Windows Companion (0.5.2)'
 $form.StartPosition='CenterScreen'; $form.Size=New-Object Drawing.Size(680,660); $form.MinimumSize=New-Object Drawing.Size(660,500); $form.AutoScroll=$true
 $form.Font=New-Object Drawing.Font('Segoe UI',9)
 $label=New-Object Windows.Forms.Label; $label.Location=New-Object Drawing.Point(18,12); $label.Size=New-Object Drawing.Size(400,45); $label.Text='Spoolman Windows Companion - unofficial'; $form.Controls.Add($label)
@@ -622,24 +625,21 @@ $advancedToggle.Add_Click({if(-not $script:OperationBusy){$advanced.Visible=(-no
 $status=New-Object Windows.Forms.TextBox; $status.Location=New-Object Drawing.Point(20,290); $status.Size=New-Object Drawing.Size(625,110); $status.Multiline=$true; $status.ReadOnly=$true; $status.ScrollBars='Vertical'; $status.AccessibleName='Operation status and next step'; $status.Text='Ready. Start or repair from the main actions. Local endpoint is http://127.0.0.1:7913. Full progress is also written to logs/setup.log.'; $form.Controls.Add($status); $script:StatusBox=$status
 function Show-Result([string]$Text) {$status.AppendText($Text.TrimEnd()+"`r`n"); [Windows.Forms.Application]::DoEvents()}
 function Show-SpoolmanUpdateCheck {
-    $cfg=Get-Config;$release=Get-SpoolmanLatestRelease
-    Update-SpoolmanVersionChoices
-    $installed=if($cfg){[string]$cfg.version}else{'Not installed'}
-    $message="Installed: $installed`r`nLatest stable: $($release.Version)`r`n`r`n"
-    if(-not $cfg){$message+='Install / repair will download the latest stable release.'}
-    elseif([version]$release.Version -gt [version]$cfg.version){$message+='An update is available. Use Update Spoolman when the printer is idle.'}
-    else{$message+='No newer stable Spoolman release is available.'}
-    [Windows.Forms.MessageBox]::Show($message,'Spoolman Windows Companion - updates','OK','Information')|Out-Null
-    return $message
+    try{$cfg=Get-Config;Update-SpoolmanVersionChoices;$release=Get-SpoolmanTargetRelease;$installed=if($cfg){[string]$cfg.version}else{''}
+        if($cfg){Set-SpoolmanUpdateDiscovery -State 'Checked' -InstalledVersion $installed -TargetVersion $release.Version -TargetTag $release.Tag -TargetUrl $release.Url -TargetDigest $release.Sha256}else{Set-SpoolmanUpdateDiscovery -State 'Idle'}
+        $message=if(-not $cfg){'Not installed. Install / repair uses latest stable.'}elseif([version]$release.Version -gt [version]$installed){"Installed: $installed`r`nUpdate to $($release.Version) is available."}else{"Installed: $installed`r`nUp to date ($($release.Version))."}
+        [Windows.Forms.MessageBox]::Show($message,'Spoolman Windows Companion - updates','OK','Information')|Out-Null;return $message
+    }catch{Set-SpoolmanUpdateDiscovery -State 'Failed';throw}
 }
 function Show-SpoolmanUpdate {
     $receipt=Get-SpoolmanUpdateReceipt
-    if($receipt -and $receipt.State -notin @('Committed','RolledBack')){
-        if([Windows.Forms.MessageBox]::Show('An interrupted update needs recovery. Restore its saved application, environment, configuration and inventory before another update?','Recover Spoolman update','YesNo','Warning') -ne 'Yes'){return 'Update recovery cancelled; retained backup and receipt unchanged.'}
-        return Restore-SpoolmanUpdate
-    }
+    if($receipt -and $receipt.State -notin @('Committed','RolledBack')){throw 'An interrupted update must be handled with Recover interrupted update.'}
     $cfg=Get-Config;if(-not $cfg){throw 'Install Spoolman first.'}
+    $discovery=$script:UpdateDiscovery
+    if(-not $discovery -or $discovery.State -ne 'Checked' -or [string]::IsNullOrWhiteSpace($discovery.TargetTag)){throw 'Check for updates and confirm an available version first.'}
+    if([string]$cfg.version -cne [string]$discovery.InstalledVersion){Invalidate-SpoolmanUpdateDiscovery;throw 'Installed version changed since discovery. Check for updates again; installed files are unchanged.'}
     $release=Get-SpoolmanTargetRelease
+    if($release.Tag -cne $discovery.TargetTag -or $release.Version -cne $discovery.TargetVersion -or $release.Url -cne $discovery.TargetUrl -or $release.Sha256 -cne $discovery.TargetDigest){Invalidate-SpoolmanUpdateDiscovery;throw 'Selected release identity changed since discovery. Check for updates again; installed files are unchanged.'}
     if([version]$release.Version -lt [version]$cfg.version){throw 'Selected version is older than installed. Automatic database downgrades are not supported; installed files are unchanged.'}
     if([version]$release.Version -eq [version]$cfg.version){return ('Already on Spoolman '+$cfg.version+'; no newer stable release is available.')}
     $message="Update Spoolman $($cfg.version) to $($release.Version)?`r`n`r`nKeep the printer idle and do not edit inventory until this finishes. A verified inventory backup and the previous runtime will be retained. The service will pause; its port, LAN settings and sign-in startup choice will remain unchanged. A failed switch will attempt rollback."
@@ -647,15 +647,15 @@ function Show-SpoolmanUpdate {
     return Invoke-SpoolmanUpdate -Release $release -PrinterIdle
 }
 function Add-Button([string]$Text,[int]$X,[int]$Y,[scriptblock]$Action) {
-    $b=New-Object Windows.Forms.Button; $b.Text=$Text; $b.Location=New-Object Drawing.Point($X,$Y); $b.Size=New-Object Drawing.Size(145,30); $b.Tag=$Action
+    $b=New-Object Windows.Forms.Button; $b.Text=$Text; $b.AccessibleName=$Text; $b.Location=New-Object Drawing.Point($X,$Y); $b.Size=New-Object Drawing.Size(145,30); $b.Tag=$Action
     $b.Add_Click({
         param($sender,$eventArgs)
         $busy=Get-Variable -Name OperationBusy -Scope Script -ErrorAction SilentlyContinue
         if($busy -and $busy.Value){return}
         $uiForm=$sender.FindForm(); $script:OperationCancelRequested=$false
         try {
-            if((Get-Command Get-ReplacementReceipt -ErrorAction SilentlyContinue) -and $sender.Text -notin @('Replace existing...','Diagnose','Copy report','Open logs','Open live log')){$recovery=Get-ReplacementReceipt; if($recovery -and $recovery.State -notin @('Committed','RolledBack','CleanedUp')){throw 'An interrupted replacement requires recovery in Replace existing before other changes.'}}
-            if((Get-Command Get-SpoolmanUpdateReceipt -ErrorAction SilentlyContinue) -and $sender.Text -notin @('Update Spoolman','Check for updates','Diagnose','Copy report','Open logs','Open live log')){$pending=Get-SpoolmanUpdateReceipt;if($pending -and $pending.State -notin @('Committed','RolledBack')){throw 'An interrupted update requires recovery through Update Spoolman before other changes.'}}
+            if((Get-Command Get-ReplacementReceipt -ErrorAction SilentlyContinue) -and $sender.AccessibleName -notin @('Replace existing...','Diagnose','Copy report','Open logs','Open live log')){$recovery=Get-ReplacementReceipt; if($recovery -and $recovery.State -notin @('Committed','RolledBack','CleanedUp')){throw 'An interrupted replacement requires recovery in Replace existing before other changes.'}}
+            if((Get-Command Get-SpoolmanUpdateReceipt -ErrorAction SilentlyContinue) -and $sender.AccessibleName -notin @('Update Spoolman','Check for updates','Recover interrupted update','Diagnose','Copy report','Open logs','Open live log')){$pending=Get-SpoolmanUpdateReceipt;if($pending -and $pending.State -notin @('Committed','RolledBack')){throw 'An interrupted update requires recovery through Recover interrupted update before other changes.'}}
             Set-WizardBusy $true; $uiForm.UseWaitCursor=$true
             Write-SetupStage 'Action' $sender.Text
             $actionToRun=[scriptblock]$sender.Tag; $result=& $actionToRun
@@ -693,6 +693,7 @@ Add-Button 'Stop' 340 450 {Stop-OwnedRuntime; 'Owned service stopped; data and s
 Add-Button 'Open web UI' 500 450 {$c=Get-Config; if(-not $c){throw 'Install first.'}; Start-Process ('http://127.0.0.1:'+$c.port)|Out-Null; 'Opened configured local endpoint.'}
 Add-Button 'Check for updates' 20 530 {Show-SpoolmanUpdateCheck}
 Add-Button 'Update Spoolman' 180 530 {Show-SpoolmanUpdate}
+Add-Button 'Recover interrupted update' 400 530 {$r=Get-SpoolmanUpdateReceipt;if(-not $r -or $r.State -in @('Committed','RolledBack')){return 'No interrupted update needs recovery.'};if([Windows.Forms.MessageBox]::Show('Restore the saved application, environment, configuration and inventory for this interrupted update?','Recover Spoolman update','YesNo','Warning') -ne 'Yes'){return 'Update recovery cancelled; retained backup and receipt unchanged.'};Restore-SpoolmanUpdate}
 Add-Button 'Export backup ZIP' 20 490 {Export-SelectedInventory}
 $script:ExportButton=@($script:ActionButtons | Where-Object {$_.Text -eq 'Export backup ZIP'})[0]
 $script:ExportButton.Enabled=($backupSource.SelectedIndex -ge 0)
@@ -735,6 +736,7 @@ $form.Add_Activated({Update-SpoolmanAppearance})
 $versionLabel=New-Object Windows.Forms.Label;$versionLabel.Text='Spoolman version';$form.Controls.Add($versionLabel)
 $versionBox=New-Object Windows.Forms.ComboBox;$versionBox.DropDownStyle='DropDownList';$versionBox.DisplayMember='Label';$versionBox.DropDownWidth=480;$versionBox.AccessibleName='Target Spoolman release; latest stable by default'
 $versionBox.Items.AddRange([object[]]@([pscustomobject]@{Tag='latest';Label='Latest stable (default)'},[pscustomobject]@{Tag='v0.27.1';Label='0.27.1 - last tested with this Companion'}));$versionBox.SelectedIndex=0;$form.Controls.Add($versionBox);$script:ReleaseVersionBox=$versionBox
+$versionBox.Add_SelectedIndexChanged({Invalidate-SpoolmanUpdateDiscovery; Update-SpoolmanHomeStatus})
 $script:UiNavigation=Apply-SpoolmanUiLayout -Form $form -Map @{
     Title=$label;Trust=$trustNote;Summary=$summary;Lan=$lanBox;UrlLabel=$urlLabel;Url=$urlBox;Help=$help
     AdvancedToggle=$advancedToggle;Advanced=$advanced;ThemeLabel=$themeLabel;Theme=$themeBox

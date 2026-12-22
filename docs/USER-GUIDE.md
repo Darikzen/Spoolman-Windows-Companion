@@ -37,11 +37,11 @@ A backup contains `spoolman.db` and `manifest.json`, not the original PC's netwo
 
 Use **Check for updates** to load stable upstream releases. Latest stable is the default selection; a specific stable tag can be selected. The last-tested label is maintained with the Companion, not advanced automatically whenever upstream publishes a release.
 
-**Update Spoolman** is explicit. Confirm that the printer is idle and that no one is editing inventory. The updater verifies upstream release metadata and the ZIP digest, stages the application and a separate environment, then stops the owned server. It takes the final verified database backup only after the writers stop.
+**Update Spoolman** stays disabled until a successful check finds a newer selected release, then becomes **Update to X.Y.Z**. A failed check or a changed version selection clears that eligibility; check again. The installed version and exact release asset are revalidated before confirmation. Confirm that the printer is idle and that no one is editing inventory. The updater verifies upstream release metadata and the ZIP digest, stages the application and a separate environment, then stops the owned server. It takes the final verified database backup only after the writers stop.
 
 It retains the prior app, environment and config, records switch intent, and verifies API identity and inventory before committing. Saved endpoint and startup intent are preserved. Incompatible runtime requirements or unsupported release layouts must stop rather than force an upgrade.
 
-If a switch fails or is interrupted, recovery uses that transaction's matching runtime and database backup. Use the companion's recovery path; do not delete receipts, rename runtime directories by hand, or start a second server against the database. Recovery refuses database replacement while an active writer remains. If recovery cannot safely complete, retain the files and report the exact error.
+If a switch fails or is interrupted, recovery uses that transaction's matching runtime and database backup. Use **Recover interrupted update**, enabled only when a pending transaction exists; it does not require an online update check. Do not delete receipts, rename runtime directories by hand, or start a second server against the database. Recovery refuses database replacement while an active writer remains. If recovery cannot safely complete, retain the files and report the exact error.
 
 Selecting an older tag is **not** permission to downgrade an existing newer database. A committed update is not a one-click rollback after normal use: that could erase inventory edits. An empty interrupted fresh installation can retry another supported version, but existing data requires a compatible recovery path.
 

@@ -24,6 +24,8 @@ namespace Windows.Forms {
     }
     public class Button {
         public string Text {get;set;}
+        public string AccessibleName {get;set;}
+        public bool Enabled {get;set;}
         public object Location {get;set;}
         public object Size {get;set;}
         public object Tag {get;set;}

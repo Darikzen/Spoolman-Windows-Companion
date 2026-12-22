@@ -2,10 +2,10 @@
 
 **Install and manage Spoolman on Windows, without Docker or WSL.**
 
-[![Release](https://img.shields.io/github/v/release/Darikzen/Spoolman-Windows-Companion?include_prereleases&label=preview)](https://github.com/Darikzen/Spoolman-Windows-Companion/releases)
+[![Release](https://img.shields.io/github/v/release/Darikzen/Spoolman-Windows-Companion?label=release)](https://github.com/Darikzen/Spoolman-Windows-Companion/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-[Download for Windows](https://github.com/Darikzen/Spoolman-Windows-Companion/releases/tag/v0.5.1) · [Getting started](#getting-started) · [User guide](docs/USER-GUIDE.md) · [Report a problem](https://github.com/Darikzen/Spoolman-Windows-Companion/issues)
+[Download for Windows](https://github.com/Darikzen/Spoolman-Windows-Companion/releases/tag/v0.5.2) · [Getting started](#getting-started) · [User guide](docs/USER-GUIDE.md) · [Report a problem](https://github.com/Darikzen/Spoolman-Windows-Companion/issues)
 
 ![GUI Screenshot](Screenshots/GUI-Screenshot.png)
 
@@ -26,14 +26,14 @@ Spoolman still provides the filament database, web interface and printer integra
 
 ## Download
 
-**[Download Spoolman Windows Companion for Windows x64](https://github.com/Darikzen/Spoolman-Windows-Companion/releases/download/v0.5.1/Spoolman-Windows-Companion.exe)**
+**[Download Spoolman Windows Companion for Windows x64](https://github.com/Darikzen/Spoolman-Windows-Companion/releases/download/v0.5.2/Spoolman-Windows-Companion.exe)**
 
 Requires **Windows 10 or 11, x64**, Windows PowerShell 5.1 and an internet connection for initial installation and updates. Administrator approval is requested by the controller; use the same Windows account that will own the installation. Startup runs at that user's sign-in, not before login.
 
-Other release files: [CMD launcher](https://github.com/Darikzen/Spoolman-Windows-Companion/releases/download/v0.5.1/Spoolman-Windows-Companion.cmd) · [Source ZIP](https://github.com/Darikzen/Spoolman-Windows-Companion/releases/download/v0.5.1/Spoolman-Windows-Companion-Source.zip) · [Checksums](https://github.com/Darikzen/Spoolman-Windows-Companion/releases/download/v0.5.1/SHA256SUMS.txt)
+Other release files: [CMD launcher](https://github.com/Darikzen/Spoolman-Windows-Companion/releases/download/v0.5.2/Spoolman-Windows-Companion.cmd) · [Source ZIP](https://github.com/Darikzen/Spoolman-Windows-Companion/releases/download/v0.5.2/Spoolman-Windows-Companion-Source.zip) · [Checksums](https://github.com/Darikzen/Spoolman-Windows-Companion/releases/download/v0.5.2/SHA256SUMS.txt)
 
 > [!NOTE]
-> **Early preview, currently unsigned.** Windows may show an unknown-publisher or SmartScreen warning. The EXE launch has been confirmed on one Windows installation; fresh-PC provisioning and the update flow still need broader Windows validation. See [testing status](docs/TESTING.md) before relying on them for an important inventory. Keep an independent backup.
+> **First public release, currently unsigned.** Windows may show an unknown-publisher or SmartScreen warning. The EXE launch has been confirmed on one Windows installation; fresh-PC provisioning and the update flow still need broader Windows validation. See [testing status](docs/TESTING.md) before relying on them for an important inventory. Keep an independent backup.
 
 ## Getting started
 
@@ -42,7 +42,7 @@ Other release files: [CMD launcher](https://github.com/Darikzen/Spoolman-Windows
 3. When setup completes, choose **Open web UI** to manage your filament in Spoolman. The default local address is `http://127.0.0.1:7913`.
 4. Use **Backups** to export your inventory. Use the startup control if you want Spoolman to run when you sign in.
 
-**Already installed with this companion?** Close the older companion window and open the new one. It reads your existing settings; opening it does not upgrade Spoolman or move your inventory. Use **Update Spoolman** when you want to update. Do not repeat migration for an already-migrated installation.
+**Already installed with this companion?** Close the older companion window and open the new one. It reads your existing settings; opening it does not upgrade Spoolman or move your inventory. Use **Check for updates** first; **Update to X.Y.Z** becomes available only when a newer selected release is found. Do not repeat migration for an already-migrated installation.
 
 **Already using Docker, WSL or another manual installation?** This is not a general-purpose migration tool. Do not point two running servers at the same database. Read the [migration limits](docs/USER-GUIDE.md#existing-installations-and-migration) first.
 

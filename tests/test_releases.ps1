@@ -5,9 +5,10 @@ function Write-SetupStage {param($Name,$Detail)}
 Check (Test-Path (Join-Path $root 'src/releases.ps1')) 'Latest-release resolver is not implemented'
 . (Join-Path $root 'src/releases.ps1')
 $script:Response=[pscustomobject]@{tag_name='v0.28.0';draft=$false;prerelease=$false;body='Release notes';html_url='https://github.com/Donkie/Spoolman/releases/tag/v0.28.0';assets=@([pscustomobject]@{name='spoolman.zip';state='uploaded';digest=('sha256:'+('a'*64));browser_download_url='https://github.com/Donkie/Spoolman/releases/download/v0.28.0/spoolman.zip'})}
-function Invoke-RestMethod {param($Uri,$Headers,$TimeoutSec,$ErrorAction)
- Check ($Uri -in @('https://api.github.com/repos/Donkie/Spoolman/releases/latest','https://api.github.com/repos/Donkie/Spoolman/releases/tags/v0.28.0','https://api.github.com/repos/Donkie/Spoolman/releases?per_page=50')) 'Resolver does not use official latest-stable endpoint'
- if($Uri -like '*?per_page=50'){return ,@($script:Response)}
+function Invoke-SetupPulse {param($AllowCancel)}
+function Invoke-SpoolmanReleaseMetadata {param([string]$Suffix)
+ Check ($Suffix -in @('/latest','/tags/v0.28.0','?per_page=50')) 'Resolver does not use official latest-stable endpoint'
+ if($Suffix -eq '?per_page=50'){return ,@($script:Response)}
  return $script:Response
 }
 $r=Get-SpoolmanLatestRelease

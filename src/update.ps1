@@ -36,7 +36,7 @@ function Invoke-SpoolmanUpdate([Parameter(Mandatory=$true)]$Release,[switch]$Pri
     $lock=Enter-ReplacementLock
     try{
         $prior=Get-SpoolmanUpdateReceipt
-        if($prior -and $prior.State -notin @('Committed','RolledBack')){throw 'An unfinished update exists; recover through Update Spoolman first.'}
+        if($prior -and $prior.State -notin @('Committed','RolledBack')){throw 'An unfinished update exists; use Recover interrupted update first.'}
         $replacement=Get-ReplacementReceipt
         if($replacement -and $replacement.State -notin @('Committed','RolledBack','CleanedUp')){throw 'An unfinished replacement must be recovered before updating.'}
         $cfg=Get-Config;if(-not $cfg -or -not (Test-OwnedTask $cfg)){throw 'An exact owned installation/task is required; foreign or missing task refused.'}
