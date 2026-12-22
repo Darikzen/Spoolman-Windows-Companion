@@ -13,6 +13,12 @@
 
 An independent community project, not an official Spoolman release or a replacement for Spoolman's web interface. It runs **unmodified upstream Spoolman** with a private Python runtime. You do not need to install Python yourself.
 
+## Why this exists
+
+Spoolman is a small service. Running Docker Desktop and WSL just for it can add unnecessary memory overhead. This companion runs it directly on Windows, without that extra stack.
+
+Already using Docker for other services? You may not need this.
+
 ## What you can do
 
 - **Install Spoolman natively.** No Docker Desktop, WSL or Linux VM required for this installation.
