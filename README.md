@@ -7,6 +7,8 @@
 
 [Download for Windows](https://github.com/Darikzen/Spoolman-Windows-Companion/releases/tag/v0.5.1) · [Getting started](#getting-started) · [User guide](docs/USER-GUIDE.md) · [Report a problem](https://github.com/Darikzen/Spoolman-Windows-Companion/issues)
 
+![GUI Screenshot](Screenshots/GUI-Screenshot.png)
+
 [Spoolman](https://github.com/Donkie/Spoolman) tracks your 3D-printer filament inventory and usage. This companion takes care of running it on a Windows PC: install it, open its web interface, manage startup, and back up your inventory from one desktop window.
 
 An independent community project, not an official Spoolman release or a replacement for Spoolman's web interface. It runs **unmodified upstream Spoolman** with a private Python runtime. You do not need to install Python yourself.
